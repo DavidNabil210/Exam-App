@@ -30,3 +30,22 @@ export interface LoginRequest {
   username: string
   password: string
 }
+// The user object the backend returns (login, register, profile)
+export interface AppUser {
+  id: string
+  username: string
+  email: string | null
+  phone: string | null
+  firstName: string
+  lastName: string
+  profilePhoto: string | null
+  emailVerified: boolean
+  phoneVerified: boolean
+  role: "USER" | "ADMIN" | "SUPER_ADMIN"
+  createdAt: string
+}
+
+export interface LoginResponse {
+  user: AppUser
+  token: string
+}

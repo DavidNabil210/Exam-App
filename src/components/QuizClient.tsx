@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -26,12 +27,14 @@ type Results = {
 type Props = {
   examTitle: string;
   examId: string;
+  diplomaId: string;
+  duration: number;
   questions: Question[];
 };
 
 // ── Component ──────────────────────────────────────────────────────
-export default function QuizClient({ examTitle, examId, questions }: Props) {
-
+export default function QuizClient({ examTitle, examId, diplomaId, duration, questions }: Props) {
+  const router = useRouter();
   // current question index
   const [current, setCurrent] = useState(0);
 
@@ -39,7 +42,7 @@ export default function QuizClient({ examTitle, examId, questions }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
   // timer in seconds (25 minutes)
-  const [timeLeft, setTimeLeft] = useState(25 * 60);
+  const [timeLeft, setTimeLeft] = useState(duration * 60);
 
   // results from API after submission
   const [results, setResults] = useState<Results | null>(null);
@@ -105,8 +108,8 @@ export default function QuizClient({ examTitle, examId, questions }: Props) {
   const handleRestart = () => {
     setCurrent(0);
     setAnswers({});
-    setTimeLeft(25 * 60);
-    setResults(null);
+    setTimeLeft(duration * 60);
+     setResults(null);
   };
 
   // ─────────────────────────────────────────────────────────────────
@@ -186,9 +189,8 @@ export default function QuizClient({ examTitle, examId, questions }: Props) {
                     <p className="font-semibold text-blue-600">{item.questionText}</p>
 
                     {/* User's selected answer */}
-                    <div className={`flex items-center gap-3 border p-3 rounded-lg ${
-                      item.isCorrect ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300"
-                    }`}>
+                    <div className={`flex items-center gap-3 border p-3 rounded-lg ${item.isCorrect ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300"
+                      }`}>
                       <div className="w-4 h-4 rounded-full border-2 border-blue-600 flex items-center justify-center shrink-0">
                         <div className="w-2 h-2 rounded-full bg-blue-600" />
                       </div>
@@ -216,7 +218,10 @@ export default function QuizClient({ examTitle, examId, questions }: Props) {
           <Button variant="outline" className="flex-1 gap-2" onClick={handleRestart}>
             <RotateCcw size={16} /> Restart
           </Button>
-          <Button className="flex-1 bg-blue-600 hover:bg-blue-700 gap-2">
+          <Button
+            className="flex-1 bg-blue-600 hover:bg-blue-700 gap-2"
+            onClick={() => router.push(`/diplomas/${diplomaId}/exams`)}
+          >
             <Compass size={16} /> Explore
           </Button>
         </div>
@@ -252,9 +257,8 @@ export default function QuizClient({ examTitle, examId, questions }: Props) {
             {question.answers.map((answer) => (
               <label
                 key={answer.id}
-                className={`flex items-center gap-3 border p-4 rounded-lg cursor-pointer transition ${
-                  selectedAnswer === answer.id ? "border-blue-600 bg-blue-50" : "border-gray-200"
-                }`}
+                className={`flex items-center gap-3 border p-4 rounded-lg cursor-pointer transition ${selectedAnswer === answer.id ? "border-blue-600 bg-blue-50" : "border-gray-200"
+                  }`}
               >
                 <RadioGroupItem value={answer.id} />
                 <span>{answer.text}</span>

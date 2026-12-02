@@ -1,13 +1,13 @@
 // app/api/submissions/route.ts
 
+import { getAccessToken } from "@/lib/auth/token";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function POST(request: NextRequest) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+ const token = await getAccessToken();
 
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

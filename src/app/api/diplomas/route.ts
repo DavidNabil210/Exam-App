@@ -1,3 +1,4 @@
+import { getAccessToken } from "@/lib/auth/token";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -5,8 +6,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(request: NextRequest) {
   
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const token = await getAccessToken();
 
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -27,8 +27,7 @@ console.log("DIPLOMAS:", JSON.stringify(data?.payload?.data?.map((d: any) => ({ 
   return NextResponse.json(data);
 }
 export async function POST(request: NextRequest) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const token = await getAccessToken();
 
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

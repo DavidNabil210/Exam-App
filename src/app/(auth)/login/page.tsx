@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { LoginRequest } from "@/lib/types/auth"
-import { loginUser } from "@/lib/api/auth/auth.api"
-import { loginAction } from "@/actions/auth.action"
-
+import { signIn } from "next-auth/react"
 export default function LoginPage() {
   const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
@@ -27,18 +25,30 @@ export default function LoginPage() {
       username: formData.get("username") as string,
       password: formData.get("password") as string,
     }
-
     try {
-      await loginAction(data) 
-      router.push("/dashboard") 
-    } catch (err: any) {
-      // simple error handling
-      if (err.message.includes("username")) setErrors({ username: err.message })
-      else if (err.message.includes("password")) setErrors({ password: err.message })
-      else setErrors({ password: err.message })
+      // NextAuth calls authorize() in auth-options.ts on the server.
+      // redirect: false → it returns the result instead of reloading the page.
+      const res = await signIn("credentials", { ...data, redirect: false })
+
+      if (!res || res.error) {
+        // res.error = the message thrown in authorize() (the backend's message)
+        setErrors({ password: res?.error || "Something went wrong" })
+        return
+      }
+
+      // Go back to the page they wanted before login (only internal paths, starting with "/")
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
+      const target = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/diplomas"
+      router.replace(target)
+      router.refresh()
+    } catch (err) {
+      console.error("LOGIN ERROR:", err)
+      setErrors({ password: "Something went wrong, try again" })
     } finally {
-      setLoading(false)
+      setLoading(false) // always stop the "Signing in..." state
     }
+  
+
   }
 
   return (

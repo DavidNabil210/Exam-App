@@ -1,8 +1,7 @@
-import { cookies } from "next/headers";
+import { getAccessToken } from "@/lib/auth/token";
 
 export async function getExams(diplomaId: string) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const token = await getAccessToken();
 
   const url = `${process.env.NEXT_PUBLIC_API_URL}/api/exams?page=1&limit=10&diplomaId=${diplomaId}`;
 

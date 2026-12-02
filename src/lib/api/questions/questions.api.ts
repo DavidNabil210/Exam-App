@@ -1,6 +1,7 @@
 
 
 
+import { getAccessToken } from "@/lib/auth/token";
 import { cookies } from "next/headers";
 export interface Answer {
   id: string;
@@ -18,9 +19,7 @@ export interface Exam {
   duration: number;
 }
 export async function getExamById(examId: string): Promise<Exam> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
-
+  const token = await getAccessToken();
   const url = `${process.env.NEXT_PUBLIC_API_URL}/api/exams/${examId}`;
 
   console.log("Fetching exam from:", url);
@@ -47,8 +46,7 @@ export async function getExamById(examId: string): Promise<Exam> {
 }
 
 export async function getQuestionsByExamId(examId: string): Promise<Question[]> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+const token = await getAccessToken();
 
   const url = `${process.env.NEXT_PUBLIC_API_URL}/api/questions/exam/${examId}`;
 

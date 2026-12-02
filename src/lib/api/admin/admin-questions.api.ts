@@ -12,7 +12,7 @@ async function getAllExamsIds(): Promise<string[]> {
  return ids;
 }
  async function getQuestionsByExamId(examId:string){
-    const res =await fetch(`api/admin/questions?examId=${examId}`,{
+    const res =await fetch(`/api/admin/questions?examId=${examId}`,{
         cache:"no-store",
     });
     if(!res.ok) throw new Error(`failed to fetch questions for exam ${examId}`);

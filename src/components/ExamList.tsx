@@ -1,21 +1,19 @@
 "use client";
 
-// import { fetchExams } from "@/lib/api/exams/exams.api";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo } from "react";
+import type { ExamsResponse } from "@/lib/types/exams";
 
- async function fetchExams(diplomaId: string, page: number) {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/exams?diplomaId=${diplomaId}&page=${page}&limit=10`
-  );
+// We call OUR route handler (/api/exams), not the backend directly:
+// the token is in an httpOnly cookie, so only the server can read it and add it.
+async function fetchExams(diplomaId: string, page: number) {
+  const res = await fetch(`/api/exams?diplomaId=${diplomaId}&page=${page}&limit=10`);
 
   if (!res.ok) throw new Error("error");
 
   return res.json() as Promise<ExamsResponse>;
 }
-
-
 
 export default function ExamsList({
   initialData,
@@ -24,16 +22,11 @@ export default function ExamsList({
   initialData: ExamsResponse;
   diplomaId: string;
 }) {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-  } = useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage } = useInfiniteQuery({
     queryKey: ["exams", diplomaId],
     initialPageParam: 1,
 
-    queryFn: ({ pageParam }) =>
-      fetchExams(diplomaId, pageParam),
+    queryFn: ({ pageParam }) => fetchExams(diplomaId, pageParam),
 
     getNextPageParam: (lastPage) => {
       const { page, totalPages } = lastPage.payload.metadata;
@@ -53,16 +46,18 @@ export default function ExamsList({
   return (
     <div className="space-y-4">
       {exams.map((exam) => (
-        <Link href={`/dashboard/diplomas/${diplomaId}/exams/${exam.id}`} key={exam.id} className="border p-4 rounded">
+        <Link
+          href={`/diplomas/${diplomaId}/exams/${exam.id}`}
+          key={exam.id}
+          className="border p-4 rounded"
+        >
           <h2>{exam.title}</h2>
           <p>{exam.description}</p>
         </Link>
       ))}
 
       {hasNextPage && (
-        <button onClick={() => fetchNextPage()}>
-          Load more
-        </button>
+        <button onClick={() => fetchNextPage()}>Load more</button>
       )}
     </div>
   );
