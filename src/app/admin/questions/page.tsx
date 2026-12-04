@@ -30,10 +30,10 @@ function ActionDropdown({ id }: { id: string }) {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-32">
-        <DropdownMenuItem onClick={() => router.push(`/dashboard/questions/${id}`)}>
+        <DropdownMenuItem onClick={() => router.push(`/admin/questions/${id}`)}>
           View
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/dashboard/questions/${id}/edit`)}>
+        <DropdownMenuItem onClick={() => router.push(`/admin/questions/${id}/edit`)}>
           Update
         </DropdownMenuItem>
         <DropdownMenuItem className="text-red-500">Delete</DropdownMenuItem>
@@ -64,7 +64,7 @@ export default function AdminQuestionsPage() {
           </p>
         </div>
         <button
-          onClick={() => router.push("/dashboard/questions/new")}
+          onClick={() => router.push("/admin/questions/new")}
           className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
         >
           <Plus size={16} />

@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: Props) {
       </div>
 
       {/* Right Side */}
-      <div className="flex flex-1 items-center justify-center p-6 bg-gray-50">
+      <div className="flex flex-1 items-center justify-center p-6 bg-white">
         <div className="w-full max-w-md">
           {children}
         </div>

@@ -20,7 +20,7 @@ async function getAllDiplomaIds(): Promise<string[]> {
 
 async function getExamsByDiploma(diplomaId: string, page: string) {
   const params = new URLSearchParams({ page, limit: "10", diplomaId });
-  const res = await fetch(`/api/admin/exams?${params.toString()}`, { cache: "no-store" });
+  const res = await fetch(`/api/exams?${params.toString()}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to fetch exams for diploma ${diplomaId}`);
   return res.json();
 }
