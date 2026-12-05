@@ -3,7 +3,9 @@ import {
   RegisterRequest,
   SendEmailVerificationRequest,
   ConfirmEmailVerificationRequest,
-  LoginRequest
+  LoginRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest
 } from "@/lib/types/auth"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL
@@ -31,13 +33,13 @@ export async function sendEmailVerification(data: SendEmailVerificationRequest) 
     body: JSON.stringify(data),
   })
 
-  const result = await res.json() 
+  const result = await res.json()
 
   if (!res.ok) {
     throw new Error(result.message || "Send verification failed")
   }
 
-  return result 
+  return result
 }
 
 export async function confirmEmailVerification(data: ConfirmEmailVerificationRequest) {
@@ -47,7 +49,7 @@ export async function confirmEmailVerification(data: ConfirmEmailVerificationReq
     body: JSON.stringify(data),
   })
 
-  const result = await res.json() 
+  const result = await res.json()
   if (!res.ok) {
     throw new Error(result.message || "Verification failed")
   }
@@ -59,13 +61,44 @@ export async function loginUser(data: LoginRequest) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
-    
+
   })
 
   const result = await res.json()
 
   if (!res.ok) {
     throw new Error(result.message || "Login failed")
+  }
+
+  return result
+}
+export async function forgotPassword(data: ForgotPasswordRequest) {
+  const res = await fetch(`${BASE_URL}/api/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  })
+
+  const result = await res.json()
+
+  if (!res.ok) {
+    throw new Error(result.message || "Could not send the reset link")
+  }
+
+  return result
+}
+
+export async function resetPassword(data: ResetPasswordRequest) {
+  const res = await fetch(`${BASE_URL}/api/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  })
+
+  const result = await res.json()
+
+  if (!res.ok) {
+    throw new Error(result.message || "Could not reset the password")
   }
 
   return result

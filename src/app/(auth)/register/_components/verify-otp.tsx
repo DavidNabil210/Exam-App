@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { otpSchema, type OtpFields } from "@/lib/schemas/auth.schema";
 import { FormError } from "@/components/shared/form-error";
 import { getErrorMessage } from "@/lib/helpers/get-error-message";
 import { OtpInput } from "./otp-input";
+import { BackButton } from "@/components/shared/back-button";
 
 const RESEND_SECONDS = 60;
 
 type VerifyOtpProps = {
   email: string;
-  onBack: () => void; // back arrow + "Edit" → return to the form
+  onBack: () => void; 
   onVerify: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
 };
@@ -33,11 +33,10 @@ export function VerifyOtp({ email, onBack, onVerify, onResend }: VerifyOtpProps)
     defaultValues: { code: "" },
   });
 
-  // Countdown: runs once per second until it reaches 0
   useEffect(() => {
     if (secondsLeft <= 0) return;
     const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(timer); // cleanup if the component unmounts
+    return () => clearTimeout(timer); 
   }, [secondsLeft]);
 
   async function submit({ code }: OtpFields) {
@@ -54,7 +53,7 @@ export function VerifyOtp({ email, onBack, onVerify, onResend }: VerifyOtpProps)
     setResending(true);
     try {
       await onResend();
-      setSecondsLeft(RESEND_SECONDS); // restart the countdown
+      setSecondsLeft(RESEND_SECONDS); 
     } catch (err) {
       setServerError(getErrorMessage(err));
     } finally {
@@ -64,14 +63,7 @@ export function VerifyOtp({ email, onBack, onVerify, onResend }: VerifyOtpProps)
 
   return (
     <div className="font-mono">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-8 flex size-8 items-center justify-center border border-gray-200 text-gray-800 hover:bg-gray-50"
-        aria-label="Back"
-      >
-        <ArrowLeft className="size-4" />
-      </button>
+         <BackButton onClick={onBack} />
 
       <h1 className="mb-2 font-sans text-3xl font-bold text-gray-800">Verify OTP</h1>
       <p className="mb-8 text-sm text-gray-500">
@@ -83,7 +75,6 @@ export function VerifyOtp({ email, onBack, onVerify, onResend }: VerifyOtpProps)
       </p>
 
       <form onSubmit={handleSubmit(submit)} noValidate>
-        {/* OtpInput is not a normal <input>, so we connect it to RHF with Controller */}
         <Controller
           name="code"
           control={control}

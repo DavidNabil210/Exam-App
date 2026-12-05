@@ -4,15 +4,13 @@ import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
 type OtpInputProps = {
-  value: string; // e.g. "123" while typing, "123456" when complete
+  value: string; 
   onChange: (value: string) => void;
   length?: number;
   invalid?: boolean;
   disabled?: boolean;
 };
 
-// 6 small boxes, one digit each.
-// The real value is ONE string; each box just shows one character of it.
 export function OtpInput({ value, onChange, length = 6, invalid, disabled }: OtpInputProps) {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -22,7 +20,6 @@ export function OtpInput({ value, onChange, length = 6, invalid, disabled }: Otp
     box?.select();
   };
 
-  // Put a digit at position "index"
   const setDigitAt = (index: number, digit: string) => {
     const chars = value.padEnd(length, " ").split("");
     chars[index] = digit || " ";
@@ -30,19 +27,19 @@ export function OtpInput({ value, onChange, length = 6, invalid, disabled }: Otp
   };
 
   function handleChange(index: number, e: React.ChangeEvent<HTMLInputElement>) {
-    const digit = e.target.value.replace(/\D/g, "").slice(-1); // keep the last digit typed
+    const digit = e.target.value.replace(/\D/g, "").slice(-1); 
     if (!digit) return;
     setDigitAt(index, digit);
-    focusBox(index + 1); // jump to the next box
+    focusBox(index + 1); 
   }
 
   function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Backspace") {
       e.preventDefault();
       if (value[index]) {
-        setDigitAt(index, ""); // delete this box
+        setDigitAt(index, ""); 
       } else {
-        setDigitAt(index - 1, ""); // box already empty → delete the previous one
+        setDigitAt(index - 1, ""); 
         focusBox(index - 1);
       }
     }
@@ -50,7 +47,6 @@ export function OtpInput({ value, onChange, length = 6, invalid, disabled }: Otp
     if (e.key === "ArrowRight") focusBox(index + 1);
   }
 
-  // Pasting "123456" fills all the boxes at once
   function handlePaste(e: React.ClipboardEvent<HTMLInputElement>) {
     e.preventDefault();
     const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);

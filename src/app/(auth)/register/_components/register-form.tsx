@@ -11,8 +11,8 @@ import { getErrorMessage } from "@/lib/helpers/get-error-message";
 import { cn } from "@/lib/utils";
 
 type RegisterFormProps = {
-  defaultValues?: RegisterFields; // filled when the user comes back with "Edit"
-  error?: string; // error coming from the parent (e.g. "Username already registered")
+  defaultValues?: RegisterFields; 
+  error?: string; 
   onSubmit: (values: RegisterFields) => Promise<void>;
 };
 
@@ -41,13 +41,12 @@ export function RegisterForm({ defaultValues, error, onSubmit }: RegisterFormPro
   async function submit(values: RegisterFields) {
     setServerError(undefined);
     try {
-      await onSubmit(values); // the parent sends the OTP and moves to the next step
+      await onSubmit(values); 
     } catch (err) {
       setServerError(getErrorMessage(err));
     }
   }
 
-  // Small helper so every field has the same error style
   const fieldClass = (hasError: boolean) => cn("auth-input", hasError && "auth-input-error");
 
   return (
@@ -115,7 +114,6 @@ export function RegisterForm({ defaultValues, error, onSubmit }: RegisterFormPro
           {errors.email && <p className="auth-field-error">{errors.email.message}</p>}
         </div>
 
-        {/* Phone: fixed Egypt prefix + the local number */}
         <div>
           <label htmlFor="phone" className="auth-label">
             Phone
@@ -192,7 +190,6 @@ export function RegisterForm({ defaultValues, error, onSubmit }: RegisterFormPro
   );
 }
 
-// Tiny Egypt flag (emoji flags don't show on Windows)
 function EgyptFlag() {
   return (
     <span className="flex h-3 w-4.5 flex-col overflow-hidden border border-gray-200" aria-hidden>

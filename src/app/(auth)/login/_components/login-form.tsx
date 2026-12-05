@@ -10,17 +10,14 @@ import { loginSchema, type LoginFields } from "@/lib/schemas/auth.schema";
 import { PasswordInput } from "@/components/shared/password-input";
 import { FormError } from "@/components/shared/form-error";
 import { cn } from "@/lib/utils";
-
+import { FormSuccess } from "@/components/shared/form-success";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Error coming from the server (wrong password, network...) → the red box
   const [serverError, setServerError] = useState<string>();
 
-  // React Hook Form + Zod:
-  // - zodResolver runs loginSchema on submit and fills "errors"
-  // - isSubmitting is true while onSubmit is running (no need for our own loading state)
+  const passwordWasReset = searchParams.get("reset") === "success";
   const {
     register,
     handleSubmit,
@@ -35,17 +32,13 @@ export function LoginForm() {
     setServerError(undefined);
 
     try {
-      // NextAuth calls authorize() in auth-options.ts on the server.
-      // redirect: false → it returns the result instead of reloading the page.
       const res = await signIn("credentials", { ...values, redirect: false });
 
       if (!res || res.error) {
-        // res.error = the message thrown in authorize() (the backend's message)
         setServerError(res?.error || "Something went wrong");
         return;
       }
 
-      // Go back to the page they wanted before login (only internal paths)
       const callbackUrl = searchParams.get("callbackUrl");
       const target =
         callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/diplomas";
@@ -59,6 +52,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="font-mono">
+      {passwordWasReset && !serverError && (
+        <div className="mb-8">
+          <FormSuccess message="Your password has been reset. Please log in." />
+        </div>
+      )}
       {/* Username */}
       <div className="mb-4">
         <label htmlFor="username" className="auth-label">

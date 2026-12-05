@@ -1,7 +1,10 @@
-import React from 'react'
+import type { Metadata } from "next";
+import { ForgotPasswordFlow } from "./_components/forgot-password-flow";
 
-export default function ForgotPasspage() {
-  return (
-    <div>ForgotPasspage</div>
-  )
+export const metadata: Metadata = {
+  title: "Forgot Password | Exam App",
+};
+
+export default function ForgotPasswordPage() {
+  return <ForgotPasswordFlow />;
 }
