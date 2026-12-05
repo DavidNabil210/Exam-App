@@ -19,7 +19,7 @@ export default function NewDiplomaPage() {
       const res = await fetch("/api/diplomas", {
         method: "POST",
          headers: {
-    "Content-Type": "application/json",  // ← this is missing!
+    "Content-Type": "application/json", 
   },
         body: JSON.stringify({
           title,
@@ -30,7 +30,7 @@ export default function NewDiplomaPage() {
 
       if (!res.ok) throw new Error("Failed");
 
-      //  after success -> go back
+    
       router.push("/admin/diplomas");
     } catch (err) {
       console.error(err);

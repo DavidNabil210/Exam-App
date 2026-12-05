@@ -54,7 +54,6 @@ export default function AdminExamsPage() {
 
   const exams = data?.pages.flatMap((p) => p.payload.data) ?? [];
 
-//   const total = data?.pages[0]?.payload.metadata.total ?? 0;
 const total = data?.pages[0]?.payload.metadata.total ?? 0;
   function ActionDropdown({ id }: { id: string }) {
     const router = useRouter();

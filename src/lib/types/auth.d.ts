@@ -5,7 +5,7 @@ export interface RegisterRequest {
   confirmPassword: string
   firstName: string
   lastName: string
-  phone: string
+  phone?: string
 }
 
 export interface RegisterResponse {

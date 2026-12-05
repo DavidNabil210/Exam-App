@@ -1,3 +1,4 @@
+import "server-only";
 import {
   RegisterRequest,
   SendEmailVerificationRequest,
@@ -30,13 +31,13 @@ export async function sendEmailVerification(data: SendEmailVerificationRequest) 
     body: JSON.stringify(data),
   })
 
-  const result = await res.json() // ✅ read once
+  const result = await res.json() 
 
   if (!res.ok) {
     throw new Error(result.message || "Send verification failed")
   }
 
-  return result // ✅ return the already-parsed result
+  return result 
 }
 
 export async function confirmEmailVerification(data: ConfirmEmailVerificationRequest) {
@@ -46,8 +47,7 @@ export async function confirmEmailVerification(data: ConfirmEmailVerificationReq
     body: JSON.stringify(data),
   })
 
-  const result = await res.json() // ✅ read before checking ok, to capture error body
-
+  const result = await res.json() 
   if (!res.ok) {
     throw new Error(result.message || "Verification failed")
   }
