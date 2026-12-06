@@ -1,0 +1,1 @@
+export { default, metadata } from "@/app/(dashboard)/account/change-password/page";

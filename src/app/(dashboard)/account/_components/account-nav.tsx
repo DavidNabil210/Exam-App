@@ -7,17 +7,19 @@ import { CircleUserRound, Lock, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/account/profile", label: "Profile", icon: CircleUserRound },
-  { href: "/account/change-password", label: "Change Password", icon: Lock },
+  { path: "/profile", label: "Profile", icon: CircleUserRound },
+  { path: "/change-password", label: "Change Password", icon: Lock },
 ];
 
 export function AccountNav() {
   const pathname = usePathname();
+  const base = pathname.startsWith("/admin") ? "/admin/account" : "/account";
 
   return (
     <aside className="flex w-56 shrink-0 flex-col justify-between bg-white p-4 font-mono text-sm">
       <nav className="flex flex-col gap-2">
-        {tabs.map(({ href, label, icon: Icon }) => {
+        {tabs.map(({ path, label, icon: Icon }) => {
+          const href = base + path;
           const isActive = pathname === href;
           return (
             <Link

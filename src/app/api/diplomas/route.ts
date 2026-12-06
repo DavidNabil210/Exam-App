@@ -26,25 +26,25 @@ console.log("DIPLOMAS:", JSON.stringify(data?.payload?.data?.map((d: any) => ({ 
 
   return NextResponse.json(data);
 }
-export async function POST(request: NextRequest) {
-  const token = await getAccessToken();
+// export async function POST(request: NextRequest) {
+//   const token = await getAccessToken();
 
-  if (!token) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+//   if (!token) {
+//     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+//   }
 
-  const body = await request.json();
+//   const body = await request.json();
 
-  const res = await fetch(`${BASE_URL}/api/diplomas`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
+//   const res = await fetch(`${BASE_URL}/api/diplomas`, {
+//     method: "POST",
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//       "Content-Type": "application/json",
+//     },
+//     body: JSON.stringify(body),
+//   });
 
-  const data = await res.json();
-console.log("----------------CREATE RESPONSE-------------:", data);
-  return NextResponse.json(data);
-}
+//   const data = await res.json();
+// console.log("----------------CREATE RESPONSE-------------:", data);
+//   return NextResponse.json(data);
+// }

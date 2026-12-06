@@ -1,14 +1,8 @@
-// export interface DiplomasResponse {
-//   status: boolean
-//   message: string
-// }
-// lib/types/diplomas.d.ts
-
 export interface Diploma {
   id: string;
   title: string;
-  description: string;
-  image: string;
+  description: string | null;
+  image: string | null;
   immutable: boolean;
   createdAt: string;
   updatedAt: string;
@@ -21,21 +15,35 @@ export interface PaginationMetadata {
   totalPages: number;
 }
 
+// Every list endpoint returns { data, metadata } (inside "payload")
+export interface PaginatedResponse<T> {
+  data: T[];
+  metadata: PaginationMetadata;
+}
+
+// Kept for the student pages that still use the full response shape
 export interface DiplomasResponse {
   status: boolean;
   code: number;
   message: string;
-  payload: {
-    data: Diploma[];
-    metadata: PaginationMetadata;
-  };
+  payload: PaginatedResponse<Diploma>;
 }
 
-export interface DiplomaResponse {
-  status: boolean;
-  code: number;
-  message: string;
-  payload: Diploma;
+export type SortOrder = "asc" | "desc";
+
+// Query params of GET /api/diplomas
+export interface DiplomaListParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  immutable?: boolean;
+  sortBy?: "title" | "createdAt";
+  sortOrder?: SortOrder;
 }
 
-export type SortOption = "title_desc" | "title_asc" | "newest_desc" | "newest_asc";
+// POST / PUT /api/diplomas
+export interface DiplomaRequest {
+  title: string;
+  description?: string;
+  image?: string;
+}
