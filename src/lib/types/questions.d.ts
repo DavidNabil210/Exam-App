@@ -75,3 +75,25 @@ export interface GetSubmissionsResponse {
     totalPages: number;
   };
 }
+/*  Admin  */
+
+export interface AdminAnswer {
+  id: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface AdminQuestion {
+  id: string;
+  text: string;
+  examId: string;
+  immutable?: boolean;
+  answers: AdminAnswer[];
+  exam?: { id: string; title: string } | null; 
+  createdAt?: string;
+}
+
+export interface QuestionRequest {
+  text: string;
+  answers: { text: string; isCorrect: boolean }[];
+}

@@ -16,7 +16,6 @@ export function getDiplomas(token: string, params: DiplomaListParams) {
 
 export async function getDiploma(token: string, id: string) {
   const result = await apiFetch<{ diploma: Diploma } | Diploma>(`/api/diplomas/${id}`, { token });
-  // Support both { diploma: {...} } and the diploma object directly
   return "diploma" in result ? result.diploma : result;
 }
 
@@ -39,4 +38,19 @@ export function setDiplomaImmutable(token: string, id: string, immutable: boolea
     method: "PATCH",
     body: { immutable },
   });
+}
+//get all diplomas
+export async function getAllDiplomas(token: string) {
+  const all: { id: string; title: string }[] = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const { data, metadata } = await getDiplomas(token, { page, limit: 100, sortBy: "title", sortOrder: "asc" });
+    all.push(...data.map(({ id, title }) => ({ id, title })));
+    totalPages = metadata.totalPages;
+    page++;
+  } while (page <= totalPages);
+
+  return all;
 }

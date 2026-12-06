@@ -80,7 +80,7 @@ export function ProfileForm({ user }: { user: AppUser }) {
         </div>
       </div>
 
-      {/* Username and email can't be changed with this API → read-only, not part of the form */}
+      {/* Username and email can't be changed with this api*/}
       <div>
         <label htmlFor="username" className="auth-label">
           Username

@@ -5,34 +5,50 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Ban, LockOpen, Pencil, Trash2 } from "lucide-react";
-import type { Diploma } from "@/lib/types/diplomas";
 import { isSuperAdmin } from "@/lib/auth/roles";
-import { deleteDiplomaAction, setDiplomaImmutableAction } from "@/actions/admin/diploma.actions";
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import type { ActionResult } from "@/lib/helpers/run-action";
+import { ConfirmDialog } from "./confirm-dialog";
 
-export function DiplomaActions({ diploma, role }: { diploma: Diploma; role?: string }) {
+type ViewActionsProps = {
+  entity: string; 
+  immutable: boolean;
+  role?: string;
+  editHref: string;
+  afterDeleteHref: string; 
+  onToggleImmutable: (immutable: boolean) => Promise<ActionResult>;
+  onDelete: () => Promise<ActionResult>;
+};
+
+export function ViewActions({
+  entity,
+  immutable,
+  role,
+  editHref,
+  afterDeleteHref,
+  onToggleImmutable,
+  onDelete,
+}: ViewActionsProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const superAdmin = isSuperAdmin(role);
-  const canModify = !diploma.immutable || superAdmin;
+  const canModify = !immutable || superAdmin;
 
   function toggleImmutable() {
     startTransition(async () => {
-      const result = await setDiplomaImmutableAction(diploma.id, !diploma.immutable);
+      const result = await onToggleImmutable(!immutable);
       if (!result.success) {
         toast.error(result.message);
         return;
       }
-      toast.success(diploma.immutable ? "The diploma is now editable." : "The diploma is now immutable.");
+      toast.success(immutable ? `The ${entity} is now editable.` : `The ${entity} is now immutable.`);
       router.refresh();
     });
   }
 
   return (
-    <div className="flex items-center gap-2 text-sm">
-      {/* Only SUPER_ADMIN can change  */}
+    <div className="flex shrink-0 items-center gap-2 text-sm">
       {superAdmin && (
         <button
           type="button"
@@ -40,17 +56,14 @@ export function DiplomaActions({ diploma, role }: { diploma: Diploma; role?: str
           disabled={isPending}
           className="flex h-9 items-center gap-2 bg-gray-200 px-4 text-gray-800 hover:bg-gray-300 disabled:opacity-50"
         >
-          {diploma.immutable ? <LockOpen className="size-4" /> : <Ban className="size-4" />}
-          {diploma.immutable ? "Make Mutable" : "Immutable"}
+          {immutable ? <LockOpen className="size-4" /> : <Ban className="size-4" />}
+          {immutable ? "Make Mutable" : "Immutable"}
         </button>
       )}
 
       {canModify ? (
         <>
-          <Link
-            href={`/admin/diplomas/${diploma.id}/edit`}
-            className="flex h-9 items-center gap-2 bg-blue-600 px-4 text-white hover:bg-blue-700"
-          >
+          <Link href={editHref} className="flex h-9 items-center gap-2 bg-blue-600 px-4 text-white hover:bg-blue-700">
             <Pencil className="size-4" />
             Edit
           </Link>
@@ -70,11 +83,11 @@ export function DiplomaActions({ diploma, role }: { diploma: Diploma; role?: str
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Are you sure you want to delete this diploma?"
-        onConfirm={() => deleteDiplomaAction(diploma.id)}
+        title={`Are you sure you want to delete this ${entity}?`}
+        onConfirm={onDelete}
         onSuccess={() => {
-          toast.success("The diploma has been deleted.");
-          router.push("/admin/diplomas");
+          toast.success(`The ${entity} has been deleted.`);
+          router.push(afterDeleteHref);
         }}
       />
     </div>
