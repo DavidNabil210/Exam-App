@@ -1,33 +1,13 @@
-import { getAccessToken } from "@/lib/auth/token";
+import "server-only";
+import { apiFetch } from "@/lib/api/api-client";
+import type { PaginatedResponse } from "@/lib/types/diplomas";
+import type { Exam } from "@/lib/types/exams";
 
-export async function getExams(diplomaId: string) {
-  const token = await getAccessToken();
+export const EXAMS_PAGE_SIZE = 10;
 
-  const url = `${process.env.NEXT_PUBLIC_API_URL}/api/exams?page=1&limit=10&diplomaId=${diplomaId}`;
-
-  console.log("FETCH URL:", url);
-  console.log("TOKEN:", token);
-
-  const res = await fetch(url, {
-    cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+export function getDiplomaExams(token: string, diplomaId: string, page = 1) {
+  return apiFetch<PaginatedResponse<Exam>>("/api/exams", {
+    token,
+    query: { diplomaId, page, limit: EXAMS_PAGE_SIZE },
   });
-
-  console.log("STATUS:", res.status);
-
-  if (!res.ok) {
-      const errorBody = await res.json();
-
-      console.log("=== ERROR BODY ===", errorBody);
-    throw new Error(`Failed: ${res.status}`);
-    
-  }
-
-  const data = await res.json();
-
-  console.log("API RESPONSE:", data);
-
-  return data;
 }

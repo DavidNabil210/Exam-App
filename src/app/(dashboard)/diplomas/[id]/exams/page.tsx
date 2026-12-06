@@ -1,51 +1,35 @@
-import ExamsList from "@/components/ExamList";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { BookOpenCheck } from "lucide-react";
 import { getAccessToken } from "@/lib/auth/token";
-async function getExams(diplomaId: string) {
+import { getDiplomaExams } from "@/lib/api/exams/exams.api";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
+import { ExamsList } from "./_components/exams-list";
+
+export const metadata: Metadata = {
+  title: "Exams | Exam App",
+};
+
+export default async function ExamsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: diplomaId } = await params;
+
   const token = await getAccessToken();
+  if (!token) redirect("/login");
 
-  const url = `${process.env.NEXT_PUBLIC_API_URL}/api/exams?page=1&limit=10&diplomaId=${diplomaId}`;
-
-  // console.log("FETCH URL:", url);
-  // console.log("TOKEN:", token);
-
-  const res = await fetch(url, {
-    cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  console.log("STATUS:", res.status);
-
-  if (!res.ok) {
-      const errorBody = await res.json();
-
-      console.log("=== ERROR BODY ===", errorBody);
-    throw new Error(`Failed: ${res.status}`);
-    
-  }
-
-  const data = await res.json();
-
-  console.log("API RESPONSE:", data);
-
-  return data;
-}
-
-export default async function ExamsPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  console.log("=== ID FROM PARAMS ===", id); 
-  const data = await getExams(id);
+  const firstPage = await getDiplomaExams(token, diplomaId);
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Exams</h1>
+    <div className="flex min-h-screen flex-col bg-gray-50 font-mono">
+      <Breadcrumbs items={[{ label: "Home", href: "/diplomas" }, { label: "Exams" }]} />
 
-      <ExamsList initialData={data} diplomaId={id} />
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <PageHeader title="Exams" icon={<BookOpenCheck />} />
+
+        <section className="flex-1 bg-white p-6">
+          <ExamsList diplomaId={diplomaId} initialPage={firstPage} />
+        </section>
+      </div>
     </div>
   );
 }
