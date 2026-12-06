@@ -15,24 +15,13 @@ import {
     type RegisterFields,
     type ResetPasswordFields,
 } from "@/lib/schemas/auth.schema";
-import { getErrorMessage } from "@/lib/helpers/get-error-message";
-
-export type ActionResult = { success: true } | { success: false; message: string };
-
-async function run(apiCall: () => Promise<unknown>): Promise<ActionResult> {
-    try {
-        await apiCall();
-        return { success: true };
-    } catch (error) {
-        return { success: false, message: getErrorMessage(error) };
-    }
-}
+import { runAction, type ActionResult } from "@/lib/helpers/run-action";
 
 export async function sendEmailVerificationAction(email: string): Promise<ActionResult> {
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) return { success: false, message: "Please enter a valid email" };
 
-    return run(() => sendEmailVerification({ email: parsed.data }));
+    return runAction(() => sendEmailVerification({ email: parsed.data }));
 }
 
 export async function confirmEmailVerificationAction(
@@ -42,7 +31,7 @@ export async function confirmEmailVerificationAction(
     const parsed = otpSchema.safeParse({ code });
     if (!parsed.success) return { success: false, message: "Please enter the 6-digit code" };
 
-    return run(() => confirmEmailVerification({ email, code: parsed.data.code }));
+    return runAction(() => confirmEmailVerification({ email, code: parsed.data.code }));
 }
 
 export async function registerAction(values: RegisterFields): Promise<ActionResult> {
@@ -52,7 +41,7 @@ export async function registerAction(values: RegisterFields): Promise<ActionResu
     }
 
     const data = parsed.data;
-    return run(() =>
+    return runAction(() =>
         registerUser({
             ...data,
             phone: data.phone ? `0${data.phone}` : undefined,
@@ -65,7 +54,7 @@ export async function forgotPasswordAction(email: string): Promise<ActionResult>
 
   const redirectUrl = `${process.env.NEXTAUTH_URL}/reset-password`;
 
-  return run(() => forgotPassword({ email: parsed.data, redirectUrl }));
+  return runAction(() => forgotPassword({ email: parsed.data, redirectUrl }));
 }
 
 export async function resetPasswordAction(
@@ -79,5 +68,5 @@ export async function resetPasswordAction(
     return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid data" };
   }
 
-  return run(() => resetPassword({ token, ...parsed.data }));
+  return runAction(() => resetPassword({ token, ...parsed.data }));
 }

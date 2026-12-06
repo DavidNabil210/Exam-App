@@ -18,6 +18,13 @@ export const emailSchema = z
   .min(1, "Your email is required")
   .email("Please enter a valid email");
 
+// Egyptian mobile
+export const egyptPhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^1[0125]\d{8}$/, "Please enter a valid Egyptian number (e.g. 1012345678)")
+  .or(z.literal(""));
+
 /* ---------- Login ---------- */
 
 export const loginSchema = z.object({
@@ -39,11 +46,7 @@ export const registerSchema = z
       .min(1, "Your username is required")
       .min(3, "Username must be at least 3 characters"),
     email: emailSchema,
-    phone: z
-      .string()
-      .trim()
-      .regex(/^1[0125]\d{8}$/, "Please enter a valid Egyptian number (e.g. 1012345678)")
-      .or(z.literal("")),
+    phone: egyptPhoneSchema,
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })

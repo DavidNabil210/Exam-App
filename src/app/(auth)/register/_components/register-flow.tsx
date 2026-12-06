@@ -7,8 +7,9 @@ import {
   confirmEmailVerificationAction,
   registerAction,
   sendEmailVerificationAction,
-  type ActionResult,
+
 } from "@/actions/auth.actions";
+import type { ActionResult } from "@/lib/helpers/run-action";
 import type { RegisterFields } from "@/lib/schemas/auth.schema";
 import { RegisterForm } from "./register-form";
 import { VerifyOtp } from "./verify-otp";
